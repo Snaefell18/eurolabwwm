@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wer wird Millionär - EUROLab Edition</title>
+    <title>Wer wird Millionär - EUROLab & IFA Edition</title>
     
     <!-- React und ReactDOM laden -->
     <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
@@ -60,7 +60,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect } = React;
+        const { useState, useEffect, useMemo } = React;
 
         // --- ICONS (Inline SVGs to avoid dependencies) ---
         const IconTrophy = ({ size = 24, className = "" }) => (
@@ -71,6 +71,13 @@
                 <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
                 <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+        );
+        const IconFlask = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+                <path d="M8.5 2h7" />
+                <path d="M7 16h10" />
             </svg>
         );
         const IconPlay = ({ size = 24, className = "" }) => (
@@ -113,131 +120,256 @@
             </svg>
         );
 
-        // --- DATA: QUESTIONS ---
-        const questionsData = [
-            {
-                level: 1,
-                amount: "50 €",
-                question: "Wie heißt die vollautomatische Komplettlösung zur Abarbeitung von ELISA-Kits?",
-                options: ["EUROLabWorkstation ELISA", "SuperLab 3000", "MegaPipettor X", "ELISA-Master Pro"],
-                correct: 0,
-                expertTip: "Der Name steht direkt in der Überschrift. Es ist die EUROLabWorkstation."
-            },
-            {
-                level: 2,
-                amount: "100 €",
-                question: "Für welche Art von Laboren wurde das System besonders entwickelt?",
-                options: ["Kleine Arztpraxen", "Labore mit hohem Probenaufkommen", "Heim-Chemiebaukästen", "Mobile Feldlazarette"],
-                correct: 1,
-                expertTip: "Denk an die 'Hochdurchsatzanalytik'. Es ist für viel Arbeit gemacht."
-            },
-            {
-                level: 3,
-                amount: "200 €",
-                question: "Wie viele waschbare Nadeln besitzt das System für das Liquid-Handling?",
-                options: ["2", "4", "8", "10"],
-                correct: 3,
-                expertTip: "Es sind 10 Nadeln, um den hohen Durchsatz zu gewährleisten."
-            },
-            {
-                level: 4,
-                amount: "300 €",
-                question: "Wie viele Mikrotiterplatten (MTP) können maximal in einer Arbeitsliste bearbeitet werden?",
-                options: ["5", "10", "15", "20"],
-                correct: 2,
-                expertTip: "Die Zahl 15 wird oft im Zusammenhang mit der Kapazität genannt."
-            },
-            {
-                level: 5,
-                amount: "500 €",
-                question: "Welcher Durchsatz an Tests pro Stunde wird erreicht?",
-                options: ["> 50 Tests", "> 100 Tests", "> 150 Tests", "> 200 Tests"],
-                correct: 3,
-                expertTip: "Es ist ein Hochleistungssystem. Mehr als 200 Tests pro Stunde sind möglich."
-            },
-            {
-                level: 6,
-                amount: "1.000 €",
-                question: "Wie viele Patientenproben können in einem einzigen Lauf bearbeitet werden?",
-                options: ["> 200", "> 400", "> 500", "> 700"],
-                correct: 3,
-                expertTip: "Die Kapazität ist riesig. Es sind mehr als 700 Proben."
-            },
-            {
-                level: 7,
-                amount: "2.000 €",
-                question: "Wie viele Tracks stehen zum Laden von Proben und Reagenzien zur Verfügung?",
-                options: ["15", "30", "45", "60"],
-                correct: 2,
-                expertTip: "Es sind 45 Tracks für eine flexible Beladung."
-            },
-            {
-                level: 8,
-                amount: "4.000 €",
-                question: "Welches Betriebssystem wird auf dem Touchscreen-PC verwendet?",
-                options: ["Windows XP", "Windows 7", "Windows 10 Enterprise 2019 LTSC", "Linux Ubuntu"],
-                correct: 2,
-                expertTip: "Es ist ein modernes, stabiles System: Windows 10 Enterprise LTSC."
-            },
-            {
-                level: 9,
-                amount: "8.000 €",
-                question: "Welcher Pipettiervolumen-Bereich wird abgedeckt?",
-                options: ["1 µl – 100 µl", "5 µl – 1100 µl", "10 µl – 2000 µl", "50 µl – 5000 µl"],
-                correct: 1,
-                expertTip: "Es fängt bei 5 µl an und geht bis knapp über einen Milliliter (1100 µl)."
-            },
-            {
-                level: 10,
-                amount: "16.000 €",
-                question: "Wie viele beheizbare Inkubatoren (ohne Schüttelfunktion) können maximal integriert werden?",
-                options: ["4", "6", "8", "12"],
-                correct: 2,
-                expertTip: "Bis zu 8 reine Inkubatoren sind möglich (plus ggf. Schüttler)."
-            },
-            {
-                level: 11,
-                amount: "32.000 €",
-                question: "Wie hoch ist das Restvolumen in Flachbodenplatten beim Waschen?",
-                options: ["< 1,8 µl", "< 5,0 µl", "< 10,0 µl", "< 0,5 µl"],
-                correct: 0,
-                expertTip: "Das Waschen ist sehr effizient. Es bleibt weniger als 1,8 Mikroliter zurück."
-            },
-            {
-                level: 12,
-                amount: "64.000 €",
-                question: "Welche Online-Anbindung für die Kommunikation wird unterstützt?",
-                options: ["USB-C Direct", "Bluetooth 5.0", "ASTM-Interface (bi-direktional)", "HL7 v3.0"],
-                correct: 2,
-                expertTip: "Im Laborumfeld ist ASTM ein gängiger Standard für Geräteanbindungen."
-            },
-            {
-                level: 13,
-                amount: "125.000 €",
-                question: "Wie schwer ist das Gerät ca.?",
-                options: ["150 kg", "280 kg", "450 kg", "800 kg"],
-                correct: 2,
-                expertTip: "Es ist ein massives Standgerät. Etwa 450 Kilogramm."
-            },
-            {
-                level: 14,
-                amount: "500.000 €",
-                question: "Wie hoch ist die Pipettier-Präzision (VK) bei 100 µl?",
-                options: ["< 10 %", "< 5 %", "< 2 %", "< 1 %"],
-                correct: 3,
-                expertTip: "Bei 100 µl ist das System sehr präzise, der Variationskoeffizient ist unter 1%."
-            },
-            {
-                level: 15,
-                amount: "1 MILLION €",
-                question: "Welche dynamische Bandbreite (Messbereich) hat das Photometer?",
-                options: ["0,000 bis 1,500 OD", "0,000 bis 2,500 OD", "0,000 bis 3,000 OD", "0,000 bis 4,000 OD"],
-                correct: 3,
-                expertTip: "Das Photometer deckt einen sehr großen Bereich ab, bis zu 4,000 OD."
-            }
-        ];
+        // --- DATA: EXTENDED QUESTION POOL ---
+        // Grouped by difficulty level (1-15)
+        const questionsPool = {
+            1: [
+                {
+                    question: "Wie heißt die vollautomatische Komplettlösung zur Abarbeitung von ELISA-Kits?",
+                    options: ["EUROLabWorkstation ELISA", "SuperLab 3000", "MegaPipettor X", "ELISA-Master Pro"],
+                    correct: 0,
+                    expertTip: "Der Name steht direkt in der Überschrift der Broschüre."
+                },
+                {
+                    question: "Wie heißt das Pendant zur ELISA-Workstation für die Immunfluoreszenz?",
+                    options: ["EUROLabWorkstation IFA", "GlowMaster 5000", "FluoroStar X", "IFA-Robot 200"],
+                    correct: 0,
+                    expertTip: "Es folgt dem gleichen Namensschema: EUROLabWorkstation IFA."
+                },
+                {
+                    question: "Von welchem Hersteller stammen die EUROLabWorkstation Systeme?",
+                    options: ["EUROIMMUN (Revvity)", "Siemens", "Roche", "Abbott"],
+                    correct: 0,
+                    expertTip: "Das Firmenlogo ist oben auf den Dokumenten zu sehen: Euroimmun."
+                }
+            ],
+            2: [
+                {
+                    question: "Für welche Art von Laboren wurde das System besonders entwickelt?",
+                    options: ["Kleine Arztpraxen", "Labore mit hohem Probenaufkommen", "Heim-Chemiebaukästen", "Mobile Feldlazarette"],
+                    correct: 1,
+                    expertTip: "Denk an die 'Hochdurchsatzanalytik'. Es ist für viel Arbeit gemacht."
+                },
+                {
+                    question: "Was wird bei der IFA-Workstation vollautomatisch abgearbeitet?",
+                    options: ["Indirekte Immunfluoreszenztests", "PCR-Tests", "Blutsenkung", "Röntgenbilder"],
+                    correct: 0,
+                    expertTip: "IFA steht für Immunfluoreszenz-Antikörper, also Indirekte Immunfluoreszenz."
+                },
+                {
+                    question: "Was bedeutet die Abkürzung MTP im Kontext der ELISA Workstation?",
+                    options: ["Mikrotiterplatten", "Mega-Test-Prozess", "Multi-Target-Pipette", "Manual-Test-Procedure"],
+                    correct: 0,
+                    expertTip: "Es sind die Standardplatten im Labor mit 96 Vertiefungen."
+                }
+            ],
+            3: [
+                {
+                    question: "Wie viele waschbare Nadeln besitzt das System für das Liquid-Handling?",
+                    options: ["2", "4", "8", "10"],
+                    correct: 3,
+                    expertTip: "Es sind 10 Nadeln, um den hohen Durchsatz zu gewährleisten."
+                },
+                {
+                    question: "Aus welchem Material bestehen die Pipettiernadeln?",
+                    options: ["Beschichteter Edelstahl", "Einfaches Plastik", "Glas", "Titanlegierung"],
+                    correct: 0,
+                    expertTip: "Sie müssen robust und waschbar sein: Beschichteter Edelstahl."
+                }
+            ],
+            4: [
+                {
+                    question: "Wie viele Mikrotiterplatten (MTP) können maximal auf der ELISA-Workstation geladen werden?",
+                    options: ["5", "10", "15", "20"],
+                    correct: 2,
+                    expertTip: "Die Zahl 15 wird oft im Zusammenhang mit der Kapazität genannt."
+                },
+                {
+                    question: "Wie viele Reaktionsfelder können pro Lauf auf der IFA-Workstation bearbeitet werden?",
+                    options: ["Bis zu 200", "Bis zu 500", "Bis zu 750", "Bis zu 1000"],
+                    correct: 2,
+                    expertTip: "Es ist eine sehr hohe Zahl für IFA: bis zu 750 Felder."
+                },
+                {
+                    question: "Welche Arten von Objektträgern können auf der IFA-Workstation kombiniert werden?",
+                    options: ["10er und 50er Felder", "Nur 10er Felder", "Nur 50er Felder", "5er und 100er Felder"],
+                    correct: 0,
+                    expertTip: "Man ist flexibel: Es gehen Objektträger mit 10 und 50 Reaktionsfeldern."
+                }
+            ],
+            5: [
+                {
+                    question: "Welcher Durchsatz an Tests pro Stunde wird bei beiden Systemen erreicht?",
+                    options: ["> 50 Tests", "> 100 Tests", "> 150 Tests", "> 200 Tests"],
+                    correct: 3,
+                    expertTip: "Es ist ein Hochleistungssystem. Mehr als 200 Tests pro Stunde sind möglich."
+                },
+                {
+                    question: "Was ermöglicht die Multishotfunktion?",
+                    options: ["Dispensieren von Proben und Reagenzien", "Gleichzeitiges Waschen", "Automatisches Ausschalten", "Schnellerer Plattentransport"],
+                    correct: 0,
+                    expertTip: "Multishot bedeutet, mehrfach abzugeben ohne neu aufzuziehen."
+                }
+            ],
+            6: [
+                {
+                    question: "Wie viele Patientenproben können in einem einzigen Lauf bearbeitet werden?",
+                    options: ["> 200", "> 400", "> 500", "> 700"],
+                    correct: 3,
+                    expertTip: "Die Kapazität ist riesig. Es sind mehr als 700 Proben."
+                },
+                {
+                    question: "Wie heißt die innovative Waschtechnologie der IFA-Workstation?",
+                    options: ["MERGITE!", "WASCH-IT!", "CLEAN-PRO", "PUREFLOW"],
+                    correct: 0,
+                    expertTip: "Der Name klingt fast wie 'Merge it', wird aber MERGITE! geschrieben."
+                },
+                {
+                    question: "Welche Technik sorgt bei der IFA-Workstation für standardisierte Inkubation?",
+                    options: ["TITERPLANE-Technik", "Thermo-Mix-Verfahren", "Rapid-Heat-Tech", "Incubator-Plus"],
+                    correct: 0,
+                    expertTip: "Es ist die bewährte TITERPLANE-Technik von Euroimmun."
+                }
+            ],
+            7: [
+                {
+                    question: "Wie viele Tracks stehen zum Laden von Proben und Reagenzien zur Verfügung?",
+                    options: ["15", "30", "45", "60"],
+                    correct: 2,
+                    expertTip: "Es sind 45 Schienen (Tracks) für eine flexible Beladung."
+                },
+                {
+                    question: "Was verhindert MERGITE! beim Waschen der IFA-Objektträger?",
+                    options: ["Kreuzkontaminationen", "Wasserflecken", "Ausbleichen", "Glasbruch"],
+                    correct: 0,
+                    expertTip: "Jedes Feld wird separat gewaschen, um Kreuzkontamination zu vermeiden."
+                }
+            ],
+            8: [
+                {
+                    question: "Welches Betriebssystem wird auf dem Touchscreen-PC verwendet?",
+                    options: ["Windows XP", "Windows 7", "Windows 10 Enterprise 2019 LTSC", "Linux Ubuntu"],
+                    correct: 2,
+                    expertTip: "Es ist ein modernes, stabiles System: Windows 10 Enterprise LTSC."
+                },
+                {
+                    question: "Wie wird die Rückverfolgbarkeit von Proben und Reagenzien sichergestellt?",
+                    options: ["Durch integrierte Barcode-Scanner", "Durch manuelle Listen", "Durch Farbcodes", "Durch RFID-Chips"],
+                    correct: 0,
+                    expertTip: "Alles wird automatisch gescannt (Proben, Reagenzien, Platten)."
+                }
+            ],
+            9: [
+                {
+                    question: "Welcher Pipettiervolumen-Bereich wird abgedeckt?",
+                    options: ["1 µl – 100 µl", "5 µl – 1100 µl", "10 µl – 2000 µl", "50 µl – 5000 µl"],
+                    correct: 1,
+                    expertTip: "Es fängt bei 5 µl an und geht bis knapp über einen Milliliter (1100 µl)."
+                },
+                {
+                    question: "Welchen Außendurchmesser dürfen die Probenröhrchen haben?",
+                    options: ["5 – 8 mm", "10 – 16 mm", "20 – 25 mm", "30 – 40 mm"],
+                    correct: 1,
+                    expertTip: "Standardröhrchen liegen meist zwischen 10 und 16 Millimetern."
+                }
+            ],
+            10: [
+                {
+                    question: "Wie viele beheizbare Inkubatoren (ohne Schüttelfunktion) können maximal in die ELISA-Station integriert werden?",
+                    options: ["4", "6", "8", "12"],
+                    correct: 2,
+                    expertTip: "Bis zu 8 reine Inkubatoren sind möglich (plus ggf. Schüttler)."
+                },
+                {
+                    question: "Die IFA-Workstation besitzt zwei Wascheinheiten für Objektträger. Wofür?",
+                    options: ["Je eine für 10er und 50er Felder", "Eine für Seife, eine für Wasser", "Eine für Proben, eine für Reagenzien", "Eine als Reserve"],
+                    correct: 0,
+                    expertTip: "Die Geometrie ist anders: Eine Einheit für 10er, eine für 50er Objektträger."
+                }
+            ],
+            11: [
+                {
+                    question: "Wie hoch ist das Restvolumen in Flachbodenplatten beim Waschen (ELISA)?",
+                    options: ["< 1,8 µl", "< 5,0 µl", "< 10,0 µl", "< 0,5 µl"],
+                    correct: 0,
+                    expertTip: "Das Waschen ist sehr effizient. Es bleibt weniger als 1,8 Mikroliter zurück."
+                },
+                {
+                    question: "Wie hoch ist der Variationskoeffizient (VK) bei 10 µl Pipettiervolumen?",
+                    options: ["< 10 %", "< 20 %", "< 5 %", "< 2 %"],
+                    correct: 0,
+                    expertTip: "Bei sehr kleinen Mengen (10µl) liegt die Toleranz unter 10%."
+                }
+            ],
+            12: [
+                {
+                    question: "Welche Online-Anbindung für die Kommunikation wird unterstützt?",
+                    options: ["USB-C Direct", "Bluetooth 5.0", "ASTM-Interface (bi-direktional)", "HL7 v3.0"],
+                    correct: 2,
+                    expertTip: "Im Laborumfeld ist ASTM ein gängiger Standard für Geräteanbindungen."
+                },
+                {
+                    question: "Wie viel Leistung (VA) benötigt die IFA Workstation?",
+                    options: ["200 VA", "400 VA", "800 VA", "1500 VA"],
+                    correct: 2,
+                    expertTip: "Die elektrischen Daten geben 800 VA an."
+                }
+            ],
+            13: [
+                {
+                    question: "Wie schwer sind die Geräte ca.?",
+                    options: ["150 kg", "280 kg", "450 kg", "800 kg"],
+                    correct: 2,
+                    expertTip: "Beide Varianten (ELISA und IFA) wiegen etwa 450 Kilogramm."
+                },
+                {
+                    question: "Wie breit ist die IFA Workstation (ca.)?",
+                    options: ["2899 mm", "3270 mm", "2500 mm", "4000 mm"],
+                    correct: 0,
+                    expertTip: "Die IFA Station ist etwas schmaler als die ELISA Station, ca. 2,90 Meter."
+                },
+                {
+                    question: "Wie breit ist die ELISA Workstation (ca.)?",
+                    options: ["2899 mm", "3270 mm", "2500 mm", "4000 mm"],
+                    correct: 1,
+                    expertTip: "Die ELISA Station ist etwas breiter, ca. 3,27 Meter."
+                }
+            ],
+            14: [
+                {
+                    question: "Wie hoch ist die Pipettier-Präzision (VK) bei 100 µl?",
+                    options: ["< 10 %", "< 5 %", "< 2 %", "< 1 %"],
+                    correct: 3,
+                    expertTip: "Bei 100 µl ist das System sehr präzise, der Variationskoeffizient ist unter 1%."
+                },
+                {
+                    question: "Was passiert automatisch nach dem Waschen bei der IFA-Workstation?",
+                    options: ["Eindecken der Objektträger", "Einfrieren der Proben", "Ausdrucken der Ergebnisse", "Ausschalten des Lichts"],
+                    correct: 0,
+                    expertTip: "Ein besonderes Feature der IFA-Vollautomatisierung ist das automatische Eindecken."
+                }
+            ],
+            15: [
+                {
+                    question: "Welche dynamische Bandbreite (Messbereich) hat das Photometer der ELISA-Station?",
+                    options: ["0,000 bis 1,500 OD", "0,000 bis 2,500 OD", "0,000 bis 3,000 OD", "0,000 bis 4,000 OD"],
+                    correct: 3,
+                    expertTip: "Das Photometer deckt einen sehr großen Bereich ab, bis zu 4,000 OD."
+                },
+                {
+                    question: "Wie viele Absaugnadeln hat die Reagenzträger-Wascheinheit der IFA-Station?",
+                    options: ["5", "8", "11", "15"],
+                    correct: 2,
+                    expertTip: "Es sind 5 Dispensier- und 11 Absaugnadeln."
+                }
+            ]
+        };
 
-        const MONEY_LADDER = [...questionsData].reverse().map(q => q.amount);
+        const MONEY_LADDER = [
+            "50 €", "100 €", "200 €", "300 €", "500 €",
+            "1.000 €", "2.000 €", "4.000 €", "8.000 €", "16.000 €",
+            "32.000 €", "64.000 €", "125.000 €", "500.000 €", "1 MILLION €"
+        ].reverse();
 
         // --- COMPONENTS ---
 
@@ -309,6 +441,8 @@
         function EuroLabQuiz() {
             const [gameState, setGameState] = useState('start'); // start, playing, won, lost
             const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+            const [activeQuestions, setActiveQuestions] = useState([]); // The 15 questions for the current game
+            
             const [selectedAnswer, setSelectedAnswer] = useState(null);
             const [revealedAnswer, setRevealedAnswer] = useState(null); // 'correct' or 'wrong'
             
@@ -316,21 +450,34 @@
             const [joker5050Used, setJoker5050Used] = useState(false);
             const [jokerPhoneUsed, setJokerPhoneUsed] = useState(false);
             const [jokerAudienceUsed, setJokerAudienceUsed] = useState(false);
-            const [hiddenOptions, setHiddenOptions] = useState([]); // indices of options hidden by 50:50
+            const [hiddenOptions, setHiddenOptions] = useState([]); 
             
             // Modals
             const [modalData, setModalData] = useState({ isOpen: false, title: '', content: '' });
 
-            const currentQuestion = questionsData[currentQuestionIndex];
-
-            const handleStart = () => {
-                setGameState('playing');
+            // Initialize a new game with random questions
+            const initGame = () => {
+                const newQuestions = [];
+                for (let level = 1; level <= 15; level++) {
+                    const pool = questionsPool[level];
+                    const randomQ = pool[Math.floor(Math.random() * pool.length)];
+                    // Add amount info to the question object for easy access
+                    newQuestions.push({
+                        ...randomQ,
+                        amount: MONEY_LADDER[14 - (level - 1)], // Map level to money (reverse logic)
+                        level: level
+                    });
+                }
+                setActiveQuestions(newQuestions);
                 setCurrentQuestionIndex(0);
                 resetQuestionState();
                 setJoker5050Used(false);
                 setJokerPhoneUsed(false);
                 setJokerAudienceUsed(false);
+                setGameState('playing');
             };
+
+            const currentQuestion = activeQuestions[currentQuestionIndex];
 
             const resetQuestionState = () => {
                 setSelectedAnswer(null);
@@ -347,7 +494,7 @@
                 
                 setTimeout(() => {
                     if (isCorrect) {
-                    if (currentQuestionIndex < questionsData.length - 1) {
+                    if (currentQuestionIndex < 14) {
                         setCurrentQuestionIndex(prev => prev + 1);
                         resetQuestionState();
                     } else {
@@ -356,8 +503,8 @@
                     } else {
                     setGameState('lost');
                     }
-                }, 2000); // 2s wait after revealing
-                }, 1500); // 1.5s wait before revealing
+                }, 2000); 
+                }, 1500); 
             };
 
             // Joker Logic
@@ -375,21 +522,16 @@
                 setModalData({
                 isOpen: true,
                 title: "Telefonjoker: Laborleiter Dr. Müller",
-                content: `Dr. Müller sagt: "Ich arbeite jeden Tag mit der EUROLabWorkstation. ${currentQuestion.expertTip} Ich bin mir zu 90% sicher."`
+                content: `Dr. Müller sagt: "Ich kenne beide Systeme gut. ${currentQuestion.expertTip} Ich bin mir zu 90% sicher."`
                 });
             };
 
             const handleAudience = () => {
                 setJokerAudienceUsed(true);
                 const correctIndex = currentQuestion.correct;
-                // Generate percentages favoring the correct answer
-                let p = [10, 10, 10, 10]; // base noise
-                p[correctIndex] += 50; // huge boost for correct
-                // Randomize slightly
+                let p = [10, 10, 10, 10]; 
+                p[correctIndex] += 50; 
                 p = p.map(val => val + Math.floor(Math.random() * 20));
-                
-                // Normalize to 100% logic purely for display text (simplified)
-                const maxVal = Math.max(...p);
                 
                 setModalData({
                 isOpen: true,
@@ -428,7 +570,7 @@
                     <div className="bg-green-600 p-10 relative overflow-hidden">
                         <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white to-transparent"></div>
                         <div className="flex justify-center mb-4">
-                            <IconTrophy className="text-yellow-300 w-24 h-24 drop-shadow-lg" size={96} />
+                            <IconFlask className="text-white w-24 h-24 drop-shadow-lg" size={96} />
                         </div>
                         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2 uppercase drop-shadow-sm">
                         EUROLab
@@ -439,11 +581,11 @@
                     </div>
                     <div className="p-10">
                         <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-                        Testen Sie Ihr Wissen über die <span className="font-bold text-green-700">EUROLabWorkstation ELISA</span>. 
-                        15 Fragen bis zum Hauptgewinn.
+                        Testen Sie Ihr Wissen über die <span className="font-bold text-green-700">EUROLabWorkstations</span> (ELISA & IFA). 
+                        15 Fragen bis zur Million.
                         </p>
                         <button 
-                        onClick={handleStart}
+                        onClick={initGame}
                         className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-green-600 font-pj rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600 hover:bg-green-700 shadow-xl hover:-translate-y-1"
                         >
                         <IconPlay className="mr-2" /> Spiel Starten
@@ -462,12 +604,12 @@
                         <IconTrophy size={120} className="text-yellow-300 drop-shadow-2xl" />
                     </div>
                     <h1 className="text-6xl font-black mb-4">GLÜCKWUNSCH!</h1>
-                    <p className="text-2xl mb-8 opacity-90">Du bist ein wahrer ELISA-Experte.</p>
+                    <p className="text-2xl mb-8 opacity-90">Du bist ein wahrer EUROLab-Experte.</p>
                     <div className="text-5xl font-mono font-bold bg-white text-green-700 py-4 px-10 rounded-2xl shadow-xl inline-block mb-10">
                         1.000.000 €
                     </div>
                     <div>
-                        <button onClick={handleStart} className="bg-green-800 hover:bg-green-900 text-white px-8 py-3 rounded-full font-bold transition-colors flex items-center mx-auto">
+                        <button onClick={initGame} className="bg-green-800 hover:bg-green-900 text-white px-8 py-3 rounded-full font-bold transition-colors flex items-center mx-auto">
                         <IconRefreshCw className="mr-2" /> Nochmal spielen
                         </button>
                     </div>
@@ -494,13 +636,16 @@
                         {currentQuestionIndex > 10 ? '32.000 €' : currentQuestionIndex > 5 ? '1.000 €' : '0 €'}
                         </p>
                     </div>
-                    <button onClick={handleStart} className="bg-white text-gray-900 px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform flex items-center mx-auto">
+                    <button onClick={initGame} className="bg-white text-gray-900 px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform flex items-center mx-auto">
                         <IconRefreshCw className="mr-2" /> Neues Spiel
                     </button>
                     </div>
                 </div>
                 );
             }
+
+            // Ensure we have active questions before rendering game UI
+            if (activeQuestions.length === 0) return null;
 
             return (
                 <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-800 font-sans overflow-hidden">
@@ -516,7 +661,7 @@
                     {/* Header (Mobile) */}
                     <div className="md:hidden bg-green-700 text-white p-4 flex justify-between items-center shadow-md">
                     <span className="font-bold text-lg">Frage {currentQuestionIndex + 1}/15</span>
-                    <span className="font-mono font-bold bg-green-800 px-3 py-1 rounded">{currentQuestion.amount}</span>
+                    <span className="font-mono font-bold bg-green-800 px-3 py-1 rounded">{MONEY_LADDER[14 - currentQuestionIndex]}</span>
                     </div>
 
                     {/* Question Area */}
@@ -591,7 +736,7 @@
                     <div className="flex-1 overflow-y-auto py-4 px-2 bg-gradient-to-b from-gray-50 to-white">
                     <div className="space-y-1">
                         {MONEY_LADDER.map((amount, idx) => {
-                        const questionLevelIndex = questionsData.length - 1 - idx;
+                        const questionLevelIndex = 14 - idx; // Correct mapping: Top of list is Index 0 -> Level 15
                         const isActive = questionLevelIndex === currentQuestionIndex;
                         const isPast = questionLevelIndex < currentQuestionIndex;
                         const isMilestone = (questionLevelIndex === 4 || questionLevelIndex === 9 || questionLevelIndex === 14);
